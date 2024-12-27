@@ -1,0 +1,45 @@
+[2024-12-26T11:25:19.806+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2024-12-26T11:25:20.053+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: crop_yield_dag.train_model scheduled__2024-12-26T11:20:00+00:00 [queued]>
+[2024-12-26T11:25:20.066+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: crop_yield_dag.train_model scheduled__2024-12-26T11:20:00+00:00 [queued]>
+[2024-12-26T11:25:20.067+0000] {taskinstance.py:2306} INFO - Starting attempt 1 of 2
+[2024-12-26T11:25:20.128+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): train_model> on 2024-12-26 11:20:00+00:00
+[2024-12-26T11:25:20.143+0000] {standard_task_runner.py:64} INFO - Started process 291 to run task
+[2024-12-26T11:25:20.141+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'crop_yield_dag', 'train_model', 'scheduled__2024-12-26T11:20:00+00:00', '--job-id', '2', '--raw', '--subdir', 'DAGS_FOLDER/crop_yield_dag.py', '--cfg-path', '/tmp/tmpvbvqi5vi']
+[2024-12-26T11:25:20.146+0000] {standard_task_runner.py:91} INFO - Job 2: Subtask train_model
+[2024-12-26T11:25:20.191+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.10/site-packages/***/settings.py:195 DeprecationWarning: The sql_alchemy_conn option in [core] has been moved to the sql_alchemy_conn option in [database] - the old setting has been used, but please update your config.
+[2024-12-26T11:25:20.257+0000] {task_command.py:426} INFO - Running <TaskInstance: crop_yield_dag.train_model scheduled__2024-12-26T11:20:00+00:00 [running]> on host 55baeffdcff4
+[2024-12-26T11:25:20.771+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='crop_yield_dag' AIRFLOW_CTX_TASK_ID='train_model' AIRFLOW_CTX_EXECUTION_DATE='2024-12-26T11:20:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2024-12-26T11:20:00+00:00'
+[2024-12-26T11:25:20.773+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2024-12-26T11:25:20.923+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2024-12-26T11:25:20.923+0000] {taskinstance.py:2905} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.10/site-packages/airflow/models/taskinstance.py", line 465, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+  File "/home/airflow/.local/lib/python3.10/site-packages/airflow/models/taskinstance.py", line 432, in _execute_callable
+    return execute_callable(context=context, **execute_callable_kwargs)
+  File "/home/airflow/.local/lib/python3.10/site-packages/airflow/models/baseoperator.py", line 401, in wrapper
+    return func(self, *args, **kwargs)
+  File "/home/airflow/.local/lib/python3.10/site-packages/airflow/operators/python.py", line 235, in execute
+    return_value = self.execute_callable()
+  File "/home/airflow/.local/lib/python3.10/site-packages/airflow/operators/python.py", line 252, in execute_callable
+    return self.python_callable(*self.op_args, **self.op_kwargs)
+  File "/opt/airflow/dags/crop_yield_dag.py", line 15, in train_model
+    data = DataLoader.load_full_data(DATA_FILE_PATH)
+  File "/opt/airflow/crop_yield_prediction/data_engineer/data_loader.py", line 7, in load_full_data
+    return pd.read_csv(file_path)
+  File "/home/airflow/.local/lib/python3.10/site-packages/pandas/io/parsers/readers.py", line 1026, in read_csv
+    return _read(filepath_or_buffer, kwds)
+  File "/home/airflow/.local/lib/python3.10/site-packages/pandas/io/parsers/readers.py", line 620, in _read
+    parser = TextFileReader(filepath_or_buffer, **kwds)
+  File "/home/airflow/.local/lib/python3.10/site-packages/pandas/io/parsers/readers.py", line 1620, in __init__
+    self._engine = self._make_engine(f, self.engine)
+  File "/home/airflow/.local/lib/python3.10/site-packages/pandas/io/parsers/readers.py", line 1880, in _make_engine
+    self.handles = get_handle(
+  File "/home/airflow/.local/lib/python3.10/site-packages/pandas/io/common.py", line 873, in get_handle
+    handle = open(
+FileNotFoundError: [Errno 2] No such file or directory: './data/yield_df.csv'
+[2024-12-26T11:25:21.021+0000] {taskinstance.py:1206} INFO - Marking task as UP_FOR_RETRY. dag_id=crop_yield_dag, task_id=train_model, run_id=scheduled__2024-12-26T11:20:00+00:00, execution_date=20241226T112000, start_date=20241226T112520, end_date=20241226T112521
+[2024-12-26T11:25:21.194+0000] {standard_task_runner.py:110} ERROR - Failed to execute job 2 for task train_model ([Errno 2] No such file or directory: './data/yield_df.csv'; 291)
+[2024-12-26T11:25:21.247+0000] {local_task_job_runner.py:243} INFO - Task exited with return code 1
+[2024-12-26T11:25:21.286+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2024-12-26T11:25:21.318+0000] {local_task_job_runner.py:222} INFO - ::endgroup::

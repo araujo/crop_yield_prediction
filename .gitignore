@@ -1,0 +1,16 @@
+.venv/
+.vscode/
+__pycache__/
+.pytest_cache/
+mlruns/
+scripts/mlruns/
+scripts/mlflow.db
+app/__pycache__
+dag/__pycache__
+data_engineer/__pycache__
+model_trainer/__pycache__
+monitor/__pycache__
+tests/__pycache__
+airflow-logs/
+mlflow.db
+.coverage
