@@ -1,0 +1,32 @@
+FROM apache/airflow:2.5.1-python3.10
+
+# Switch to root for setup
+USER root
+
+RUN apt-get update && apt-get install -y git && apt-get clean
+
+# Set environment variables
+ENV AIRFLOW_HOME=/opt/airflow
+ENV PYTHONPATH=/opt/airflow/crop_yield_prediction
+
+# Copy the project files
+COPY . /opt/airflow/crop_yield_prediction
+COPY data /opt/airflow/crop_yield_prediction/data
+# Copy the .env file into the container
+COPY config/.env /opt/airflow/crop_yield_prediction/config/.env
+
+# Set permissions for the entrypoint script
+#RUN chmod +x /opt/airflow/crop_yield_prediction/scripts/airflow-entrypoint.sh
+
+# Copy DAGs to the appropriate directory
+COPY dags /opt/airflow/dags
+
+WORKDIR /opt/airflow
+
+USER airflow
+# Install Python dependencies
+COPY requirements.txt /requirements.txt
+RUN pip install --no-cache-dir -r /requirements.txt
+
+# Set the entrypoint script
+#ENTRYPOINT ["/opt/airflow/crop_yield_prediction/scripts/airflow-entrypoint.sh"]

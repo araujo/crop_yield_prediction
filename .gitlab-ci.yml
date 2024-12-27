@@ -1,0 +1,64 @@
+variables:
+  IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
+  CONTAINER_IMAGE: "crop-yield-prediction:$IMAGE_TAG"
+
+image: docker:latest
+stages:
+  - lint
+  - test
+  - build
+
+linting:
+  stage: lint
+  image: python:3.12-alpine
+  before_script:
+    - apk add --no-cache python3 py3-pip make gcc g++ musl-dev libffi-dev libpq-dev postgresql-dev re2-dev
+    - python3 -m venv /opt/venv
+    - source /opt/venv/bin/activate
+    - pip install poetry
+    - source /opt/venv/bin/activate && poetry install --only dev
+  script:
+    - source /opt/venv/bin/activate && poetry run make lint
+  except:
+    - main
+
+pytest:
+  stage: test
+  image: python:3.12-slim
+  before_script:
+    
+    - apt-get update && apt-get install -y build-essential g++ libpq-dev
+    - python3 -m venv /opt/venv
+    - source /opt/venv/bin/activate
+    - pip install poetry
+    - poetry install --no-root
+  script:
+    - source /opt/venv/bin/activate && poetry run pytest --cov --ignore=tests/integration --cov-report term --cov-report xml:coverage.xml --junitxml=report.xml
+  artifacts:
+    when: always
+    paths:
+      - report.xml
+    reports:
+      junit: report.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+  except:
+    - main
+
+
+build:
+  stage: build
+  services:
+    - docker:dind
+  before_script:
+    - apk add --no-cache python3 py3-pip make
+    - python3 -m venv /opt/venv
+    - source /opt/venv/bin/activate
+    - pip install poetry
+    - source /opt/venv/bin/activate && poetry install
+  script:
+    - docker-compose up --build
+  only:
+    - main
+
