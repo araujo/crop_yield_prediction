@@ -51,14 +51,23 @@ build:
   stage: build
   services:
     - docker:dind
+  image: python:3.12-slim
   before_script:
-    - apk add --no-cache python3 py3-pip make
+    - apt-get update && apt-get install -y python3-venv build-essential g++ libpq-dev make
+
     - python3 -m venv /opt/venv
     - source /opt/venv/bin/activate
     - pip install poetry
     - source /opt/venv/bin/activate && poetry install
   script:
     - docker-compose up --build
+    - docker-compose logs > build_logs.txt
+  artifacts:
+    when: always
+    paths:
+      - build_logs.txt
+    expire_in: 1 day
   only:
     - main
+
 
