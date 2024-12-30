@@ -51,17 +51,23 @@ build:
   stage: build
   services:
     - docker:dind
-  image: python:3.12-slim
+  image: docker:24.0.5 # Use a Docker image with the latest version
+  variables:
+    DOCKER_HOST: "tcp://docker:2375"
+    DOCKER_DRIVER: overlay2
   before_script:
-    - apt-get update && apt-get install -y python3-venv build-essential g++ libpq-dev make
-
+    - apk add --no-cache python3 py3-pip make curl
     - python3 -m venv /opt/venv
     - source /opt/venv/bin/activate
     - pip install poetry
-    - source /opt/venv/bin/activate && poetry install
+    - curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64" -o /usr/local/bin/docker-compose
+    - chmod +x /usr/local/bin/docker-compose
+    - docker-compose version
   script:
-    - docker-compose up --build
-    - docker-compose logs > build_logs.txt
+    - docker-compose up --build -d  # Build and start services
+    - docker-compose ps            # Verify all services are up
+    - docker-compose logs > build_logs.txt  # Save logs for inspection
+    - docker-compose down          # Stop and clean up services after build verification
   artifacts:
     when: always
     paths:
@@ -69,5 +75,3 @@ build:
     expire_in: 1 day
   only:
     - main
-
-
