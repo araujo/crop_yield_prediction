@@ -1,10 +1,16 @@
 import numpy as np
+import os
+from dotenv import load_dotenv
 from scipy.stats import ks_2samp, entropy
+
+load_dotenv(dotenv_path="config/.env")
+
+DRIFT_DETECTION_THRESHOLD = float(os.getenv("DRIFT_DETECTION_THRESHOLD", 0.1))
 
 
 class DriftDetector:
-    def __init__(self, threshold=0.1):
-        self.threshold = threshold
+    def __init__(self):
+        self.threshold = DRIFT_DETECTION_THRESHOLD
 
     def detect_drift(self, baseline_data, live_data):
         drift_metrics = {}

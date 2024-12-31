@@ -19,6 +19,7 @@ fastapi = "^0.115.6"
 uvicorn = "^0.34.0"
 debugpy = "^1.8.11"
 apache-airflow-providers-postgres = "^5.14.0"
+seaborn = "^0.13.2"
 
 
 [tool.poetry.group.dev.dependencies]

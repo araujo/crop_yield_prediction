@@ -1,3 +1,4 @@
+from unittest.mock import patch
 import os
 from dotenv import load_dotenv
 from fastapi.testclient import TestClient
@@ -6,6 +7,7 @@ from app.app import app
 from data_engineer.data_loader import DataLoader
 from data_engineer.data_handler import DataPreprocessor
 from model_trainer.trainer import ModelTrainer
+import pandas as pd
 
 load_dotenv(dotenv_path="config/.env")
 
@@ -100,3 +102,28 @@ def test_predict_with_all_model_versions():
         assert (
             len(predictions) == 5
         ), f"Unexpected prediction length for version {version_number}"
+
+
+@patch("data_engineer.data_loader.DataLoader")
+@patch("data_engineer.data_handler.DataPreprocessor")
+@patch("model_trainer.trainer.ModelTrainer")
+def test_train_model_route(
+    mock_model_trainer, mock_data_preprocessor, mock_data_loader
+):
+
+    mock_data_loader.load_full_data.return_value = pd.DataFrame(
+        {"feature1": [1, 2, 3], "feature2": [4, 5, 6], "hg/ha_yield": [7, 8, 9]}
+    )
+
+    mock_preprocessor_instance = mock_data_preprocessor.return_value
+    mock_preprocessor_instance.preprocess.side_effect = lambda df: df
+    mock_preprocessor_instance.categorize.side_effect = lambda df: df
+
+    mock_trainer_instance = mock_model_trainer.return_value
+    mock_trainer_instance.train_and_register.return_value = None
+
+    response = client.get("/train")
+
+    assert (
+        response.status_code == 200
+    ), "Expected status code 200 but got {response.status_code}"
