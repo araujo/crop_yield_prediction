@@ -1,17 +1,19 @@
 FROM python:3.10-slim
 
 # Set the working directory inside the container
-WORKDIR /app
+WORKDIR /crop_yield_prediction
+
+# Copy the requirements file first (to leverage Docker caching)
+COPY requirements.txt /crop_yield_prediction/
 
 # Install dependencies
-COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the entire application directory
-COPY ./app /app/app
+# Copy the entire crop_yield_prediction directory into the container
+COPY . /crop_yield_prediction
 
-# Set the PYTHONPATH to ensure imports work
-ENV PYTHONPATH=/app
+# Set PYTHONPATH to include the project directory
+ENV PYTHONPATH=/crop_yield_prediction
 
 # Command to run FastAPI
 CMD ["uvicorn", "app.app:app", "--host", "0.0.0.0", "--port", "8000"]

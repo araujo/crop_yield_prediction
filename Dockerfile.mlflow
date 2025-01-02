@@ -1,11 +1,24 @@
-FROM python:3.10-slim
+# Dockerfile.mlflow
+FROM python:3.9-slim
 
-USER root
+# Install required packages
+RUN apt-get update && apt-get install -y \
+    bash \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
-RUN apt-get update && apt-get install -y git && apt-get clean
+# Create airflow user and group
+RUN groupadd --gid 1000 airflow && \
+    useradd --uid 1000 --gid airflow --home-dir /home/airflow --shell /bin/bash airflow
 
-WORKDIR /app
+# Set the working directory
+WORKDIR /mlflow
 
+# Install MLflow
 RUN pip install mlflow
 
-CMD ["mlflow", "server", "--backend-store-uri", "sqlite:///mlflow.db", "--default-artifact-root", "/mlflow/artifacts", "--host", "0.0.0.0", "--port", "5000"]
+# Switch to the airflow user
+USER airflow
+
+CMD ["bash"]
+
