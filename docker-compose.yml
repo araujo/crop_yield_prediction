@@ -11,6 +11,12 @@ services:
     environment:
       - MLFLOW_BACKEND_STORE_URI=sqlite:///mlflow.db
       - MLFLOW_ARTIFACT_ROOT=/mlflow/artifacts
+    command: >
+      bash -c "
+      mkdir -p /mlflow/artifacts &&
+      chmod -R 775 /mlflow/artifacts &&
+      mlflow server --backend-store-uri ${MLFLOW_BACKEND_STORE_URI} --default-artifact-root ${MLFLOW_ARTIFACT_ROOT} --host 0.0.0.0"
+    user: root
 
   postgres:
     image: postgres:12
@@ -42,7 +48,6 @@ services:
       airflow db init &&
       airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com &&
       airflow scheduler"
-
     restart: on-failure
     depends_on:
       - postgres
@@ -86,15 +91,11 @@ services:
       - ./config/.env:/opt/airflow/crop_yield_prediction/config/.env
     ports:
       - "8080:8080"
-
   fastapi:
-    build:
-      context: .
-      dockerfile: Dockerfile.fastapi
-    ports:
-      - "8000:8000"
-    environment:
-      - PYTHONPATH=/app
-    depends_on:
-      - mlflow
-
+     build:
+       context: .
+       dockerfile: Dockerfile.fastapi
+     ports:
+       - "8000:8000"
+     depends_on:
+       - mlflow
