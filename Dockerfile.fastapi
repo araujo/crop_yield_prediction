@@ -15,5 +15,7 @@ COPY . /crop_yield_prediction
 # Set PYTHONPATH to include the project directory
 ENV PYTHONPATH=/crop_yield_prediction
 
+EXPOSE 8000
+
 # Command to run FastAPI
 CMD ["uvicorn", "app.app:app", "--host", "0.0.0.0", "--port", "8000"]
