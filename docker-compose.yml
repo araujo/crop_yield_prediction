@@ -17,6 +17,8 @@ services:
       chmod -R 775 /mlflow/artifacts &&
       mlflow server --backend-store-uri ${MLFLOW_BACKEND_STORE_URI} --default-artifact-root ${MLFLOW_ARTIFACT_ROOT} --host 0.0.0.0"
     user: root
+    networks:
+      - app_network    
 
   postgres:
     image: postgres:12
@@ -26,6 +28,8 @@ services:
       - POSTGRES_DB=airflow
     ports:
       - "5434:5432"
+    networks:
+      - app_network
 
   scheduler:
     build:
@@ -58,6 +62,8 @@ services:
       - ./airflow-logs:/opt/airflow/logs
       - ./scripts:/opt/airflow/scripts
       - ./config/.env:/opt/airflow/crop_yield_prediction/config/.env
+    networks:
+      - app_network
 
   webserver:
     hostname: webserver
@@ -80,7 +86,8 @@ services:
       bash -c "
       airflow db init &&
       airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com &&
-      airflow webserver"
+      airflow webserver & sleep 10 &&
+      airflow dags unpause crop_yield_dag"
     restart: always
     depends_on:
       - postgres
@@ -91,6 +98,9 @@ services:
       - ./config/.env:/opt/airflow/crop_yield_prediction/config/.env
     ports:
       - "8080:8080"
+    networks:
+      - app_network
+
   fastapi:
      build:
        context: .
@@ -99,3 +109,11 @@ services:
        - "8000:8000"
      depends_on:
        - mlflow
+     environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+     networks:
+      - app_network
+
+networks:
+  app_network:
+    driver: bridge
