@@ -16,7 +16,7 @@ linting:
     - python3 -m venv /opt/venv
     - source /opt/venv/bin/activate
     - pip install poetry
-    - source /opt/venv/bin/activate && poetry install --only dev
+    - source /opt/venv/bin/activate && poetry install --only dev --no-root
   script:
     - source /opt/venv/bin/activate && poetry run make lint
   except:
