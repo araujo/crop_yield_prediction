@@ -86,7 +86,7 @@ services:
       bash -c "
       airflow db init &&
       airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com &&
-      airflow webserver & sleep 10 &&
+      airflow webserver &&
       airflow dags unpause crop_yield_dag"
     restart: always
     depends_on:

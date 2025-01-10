@@ -176,8 +176,8 @@ To make predictions, send a POST request to the `/predict` endpoint:
 curl -X POST http://localhost:8000/predict \
 -H "Content-Type: application/json" \
 -d '{
-    "features": [[5.1, 3.5, 1.4, 0.2]],
-    "model_name": "crop_yield_model",
+    "features": [[5.1, 3.5, 1.4, 0.2, 0.1, 0.1]],
+    "model_name": "CropYieldModel",
     "model_version": "latest"
 }'
 ```
