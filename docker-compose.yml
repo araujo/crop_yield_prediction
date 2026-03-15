@@ -97,7 +97,7 @@ services:
       - ./scripts:/opt/airflow/scripts
       - ./config/.env:/opt/airflow/crop_yield_prediction/config/.env
     ports:
-      - "8080:8080"
+      - "8081:8080"
     networks:
       - app_network
 
